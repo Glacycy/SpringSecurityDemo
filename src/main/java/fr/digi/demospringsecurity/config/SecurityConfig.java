@@ -16,14 +16,20 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        return http.
-                httpBasic(Customizer.withDefaults())
+        return http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(GET, "/hello-public").permitAll()
-                        .requestMatchers(POST, "/hello-public").permitAll()
-                        .requestMatchers("/hello-public").permitAll()
+                        .requestMatchers(GET, "/hello").permitAll()
+                        .requestMatchers(POST, "/hello").permitAll()
+                        .requestMatchers("/login").permitAll()
+                        .anyRequest().authenticated()
                 )
-                .csrf(AbstractHttpConfigurer::disable)
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .defaultSuccessUrl("/hello/private", true) //redirection
+                        .failureUrl("/login?error=true")
+                        .permitAll()
+                )
+                .csrf(AbstractHttpConfigurer::disable) //pour créer des requêtes en post
                 .build();
     }
 }
